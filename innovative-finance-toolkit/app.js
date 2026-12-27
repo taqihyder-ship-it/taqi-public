@@ -94,6 +94,14 @@ $('start').addEventListener('click',()=>{chat=[];role=$('role').value;ask()});
 $('send').addEventListener('click',()=>{const v=$('ans').value.trim();if(!v||busy)return;chat.push({role:'user',content:v});$('ans').value='';ask()});
 $('fb').addEventListener('click',()=>ask('Stop and step out of character as a mentor. In under 220 words of plain text: give a score out of 10 each for diagnosis, technical accuracy, structure and communication. Quote one strong phrase and one weak phrase from my answers. Rewrite my weakest answer in four sentences. If this was a negotiation, reveal your private worry, say whether I found it, and say how the talk looked from the other chair. Name one thing to practise next. Be honest, not flattering.'));
 
+/* Real deals: DEALS in deals.js. Answers are kept with the other progress. */
+const dnum=s=>{const m=s.replace(/[−–]/g,'-').replace(/[,\s$£€%]/g,'').match(/^-?(\d+\.?\d*|\.\d+)$/);return m?+m[0]:NaN};
+const dsay=(key,a,v)=>{const o=$('do-'+key),x=dnum(v);if(!v.trim()){o.textContent='';return}o.textContent=isNaN(x)?'Type a number.':Math.abs(x-a[1])<=a[2]+1e-9?'Correct':'Not yet. Try again, or open the workings.'};
+const deals=()=>{const A=P.d?.[cur]||{};$('dl').innerHTML=DEALS[cur].map((d,i)=>`<article class="deal"><span class="lv${d.s==='Hard'?' h':''}">${d.s}</span><h3>${d.t}</h3><p><small>${d.w}</small></p><p>${d.f}</p><h4>Your problem</h4><p>${d.p}</p>${d.asks.map((a,j)=>{const k=i+'-'+j;return`<div class="ask"><label for="di-${k}">${j+1}. ${a[0]}</label><div class="row">${a[3]?`<span>${a[3]}</span>`:''}<input type="text" inputmode="text" autocomplete="off" id="di-${k}" data-k="${k}">${a[4]?`<span>${a[4]}</span>`:''}<button data-c="${k}">Check</button><output id="do-${k}" for="di-${k}"></output></div></div>`}).join('')}<details class="wk"><summary>Show the workings</summary>${d.k.map(([g,r])=>`<h4>${g}</h4><dl>${r.map(([l,w,z])=>`<dt>${l}</dt><dd>${w?w+' = ':''}<b>${z}</b></dd>`).join('')}</dl>`).join('')}</details><details><summary>The business’s chair</summary><p>${d.b}</p></details><details><summary>The investor’s or funder’s chair</summary><p>${d.i}</p></details><p><small>Sources: ${d.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}.</small></p></article>`).join('');
+for(const k in A){const e=$('di-'+k);if(e){e.value=A[k];const[i,j]=k.split('-');dsay(k,DEALS[cur][i].asks[j],A[k])}}};
+const dcheck=k=>{const[i,j]=k.split('-'),v=$('di-'+k).value;((P.d||={})[cur]||={})[k]=v;save();dsay(k,DEALS[cur][i].asks[j],v)};
+$('dl').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)dcheck(b.dataset.c)});$('dl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)dcheck(e.target.dataset.k)});
+
 /* Animated explainer */
 let fs=0,ft=0,seen=false;
 const film=(k,still)=>{const A=ANIM[cur];fs=k;$('film').classList.toggle('still',!!still);const st={};A.s.slice(0,k+1).forEach(x=>Object.assign(st,x[1]));$('film').querySelectorAll('.mv').forEach(e=>{const s=st[e.dataset.n];if(s){e.style.transform=s[0];e.style.opacity=s[1]}});$('wcap').textContent=A.s[k][0];$('wback').disabled=!k;$('wnext').disabled=k===A.s.length-1;$('wdots').innerHTML=A.s.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('');$('wdots').setAttribute('aria-label',`Step ${k+1} of ${A.s.length}`);if(!ft)$('wplay').textContent=k===A.s.length-1?'Play again':'Play'};
@@ -162,7 +170,7 @@ if(n===cur){$('xget').disabled=false;$('xnote').textContent=t}});
 const dlReady=d=>{dl=d;dlKnown=true;xl()};
 
 /* Lesson view */
-const SEC=[['play','Role play'],['watch','Watch'],['listen','Tutor'],['learn','Lesson'],['views','Both chairs'],['calc','Calculator'],['excel','Excel'],['map','Mind map'],['cases','Case study'],['quiz','Quiz'],['interview','Live practice']];
+const SEC=[['play','Role play'],['watch','Watch'],['listen','Tutor'],['learn','Lesson'],['views','Both chairs'],['calc','Calculator'],['excel','Excel'],['map','Mind map'],['cases','Case study'],['deals','Real deals'],['quiz','Quiz'],['interview','Live practice']];
 $('secs').innerHTML=SEC.map(([i,t])=>`<button id="to-${i}">${t}</button>`).join('');$('secs').addEventListener('click',e=>{const b=e.target.closest('button');b&&$(b.id.slice(3)).scrollIntoView()});
 const STAGES=[['SAFE',0,37],['Convertible note',0,37],['Matching fund',0,37],['Revenue share',5,80],['Impact incentives',5,80],['Impact-linked loan',5,95],['Guarantee, sub loan',35,100]];
 const open=(n,keep)=>{abort?.abort();busy=false;hush();cur=n;$('aud').pause();document.querySelectorAll('#extra audio').forEach(a=>a.pause());$('home').hidden=!!n;$('lesson').hidden=!n;if(!n){filmStop();home();return}
@@ -171,7 +179,7 @@ $('lt').textContent=`${n}. ${X.t}`;$('li0').textContent=`${X.intro} From pages $
 $('aud').src=`talk-${n}.mp3`;$('script').replaceChildren(...X.audio.map(t=>{const p=document.createElement('p');p.tabIndex=0;p.setAttribute('role','button');p.textContent=t===pause?'(Pause. Say your answer aloud.)':t;return p}));li=-1;$('tutor').classList.remove('think','talking');$('line').textContent=X.audio[0];filmLoad();
 $('body').innerHTML=X.body;if($('stages'))$('stages').innerHTML=STAGES.map(([n,a,z])=>`<div class="bar"><span>${n}</span><span class="track"><i style="left:${a}%;width:${z-a}%"></i></span></div>`).join('');
 $('vt').tBodies[0].innerHTML=X.views.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map((t,i)=>`<td data-l="${['Business','Investor or funder','Where they can meet'][i]}">${t}</td>`).join('')}</tr>`).join('');$('extra').innerHTML=X.extra||'';vbtn();
-$('ct').textContent=X.calcT;$('ci').textContent=X.calcI;$('cbody').innerHTML=X.cases;$('bank').innerHTML=X.bank.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('ct').textContent=X.calcT;$('ci').textContent=X.calcI;$('cbody').innerHTML=X.cases;deals();$('bank').innerHTML=X.bank.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 $('role').replaceChildren(...scenes().map(s=>new Option(s.t)));if(role)$('role').value=role;sliders();stepBox();calc();notesIn();mind();quiz();game();draw();lock();xload(n)};
 const go=n=>{const h=n?'lesson-'+n:'home';if(location.hash.slice(1)===h){open(n);scrollTo(0,0)}else location.hash=h};
 const at=()=>{const m=/^#lesson-([1-9])$/.exec(location.hash);return m?+m[1]:0};
