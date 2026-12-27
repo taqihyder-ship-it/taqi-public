@@ -1,5 +1,5 @@
 # taqi-public
 
-Public work by Taqi.
+Public work.
 
 - [Innovative Finance Toolkit](innovative-finance-toolkit/)

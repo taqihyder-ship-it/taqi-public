@@ -162,6 +162,6 @@ $('back').addEventListener('click',()=>go(0));$('prev').addEventListener('click'
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur,G,V,chat,role,ans:$('ans').value}));
 const boot=d=>{const n=at();if(d?.cur&&d.cur===n){G=d.G;V=d.V;chat=d.chat||[];role=d.role||'';$('ans').value=d.ans||'';open(n,true)}else open(n)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
-if(window.claude?.use)window.claude.use('downloads').then(dlReady).catch(()=>dlReady(null));else dlReady(null);
+if(window.claude?.use)window.claude.use('downloads').then(dlReady).catch(()=>dlReady(null));else dlReady({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}});
 window.claude?.use?.('sample').then(s=>{if(s){sample=s;$('live').hidden=false;$('nolive').hidden=true}}).catch(()=>{});
 }
